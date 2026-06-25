@@ -1,26 +1,10 @@
 import axios from 'axios';
 
-const BASE = import.meta.env.VITE_API_URL || '';
-
-// const api = axios.create({ baseURL: BASE, timeout: 60_000 });
-// ─────────────────────────────────────────────────────────────────────────────
-// STEP 1: Find where you create your axios instance (likely near top of api.js)
-// It probably looks like:  const api = axios.create({ baseURL: '...' })
-// ADD timeout: 300000  (5 minutes) to handle multi-chunk AI generation
-// ─────────────────────────────────────────────────────────────────────────────
-
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000',
-    timeout: 300000,   // ← ADD THIS LINE: 5 min timeout for multi-chunk generation
-    withCredentials: true,
+    timeout: 300000,
+    withCredentials: false,   // ← FIXED: was true, causes CORS error with JWT auth
 });
-
-
-// ─────────────────────────────────────────────────────────────────────────────
-// STEP 2: Replace your entire practiceAPI block with this:
-// ─────────────────────────────────────────────────────────────────────────────
-
-
 
 // Attach JWT to every request
 api.interceptors.request.use(cfg => {
@@ -64,7 +48,6 @@ export const quizAPI = {
     explain: d => api.post('/quiz/explain', d),
 };
 
-
 // ── Institute ────────────────────────────────────────────────
 export const instituteAPI = {
     generateQuestions: d => api.post('/institute/generate-questions', d),
@@ -88,11 +71,6 @@ export const studentAPI = {
 };
 
 // ── Practice ─────────────────────────────────────────────────
-
-// Copy
-
-// Replace your entire practiceAPI block in src/services/api.js with this:
-
 export const practiceAPI = {
     getExams:     (countryId) => api.get(`/practice/exams/${countryId}`),
     getAnalysis:  ()          => api.get('/practice/analysis'),
@@ -102,13 +80,6 @@ export const practiceAPI = {
     history:      (p)         => api.get('/practice/history', { params: p }),
     tutor:        (d)         => api.post('/practice/tutor', d),
 };
-
-// Also make sure your axios instance has timeout set:
-// const api = axios.create({
-//     baseURL: '...',
-//     timeout: 300000,   // 5 min for multi-chunk generation
-//     withCredentials: true,
-// });
 
 // ── AI Tutor ─────────────────────────────────────────────────
 export const tutorAPI = {
@@ -121,4 +92,5 @@ export const tutorAPI = {
     saveSession: d => api.post('/tutor/save-session', d),
     sessions: () => api.get('/tutor/sessions'),
 };
+
 export default api;
